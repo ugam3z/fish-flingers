@@ -5618,60 +5618,89 @@ window.Rect = A1lib.Rect;
 /** @type {import("../../../libs/alt1/v0/windowexports.d.ts")} */
 const dummy = {};
 
-FFDiscoveredReader.newfont = Alt1Fonts.chatbox["12pt"];
+
+var FFWordTemplates = {"herring":{"w":42,"h":13,"d":"d52222222222222222222222283222222222222222e422222222222222222222222c4222222222222222e41322222232222222322223220222232222223222e7eee6224cee922e6ef3e6ef3e52e8eee6224dee8eec207d12c801e52ed400ed400e41ec207d12d901cee5024f04f334b91e6022e6022e41e5024f04f1127ee4124f05fbccc81e4122e4122e41e4124f05e0225ee4124f04f000001e4122e4122e41e4124f04f0226ee4124f02d822332e4122e4122e41e4124f02d722bee4124f024cfee52e4122e4122e41e4124f025deeae20122202221100120122201222012012220222104d2222222222222222222222222222222222224222ba222222222222222222222222222222222222afefc2"},"Beach":{"w":34,"h":10,"d":"5665422222222222222222222222d52222cdccfc3222222222222222222222e42222c7001e5222322222232222222322e41322c7122d514cee9227eef9224cffa2e7eee6ca67ac01c801e524202f22d90011ec207dccabd914f334b912234e34f11222e5024fc7000c95fbccc819ecaf35e02222e4124fc7122ab3f000005e200f34f02222e4124fc7125e70d822337e027f32d82232e4124fcfffe9014cfee52ceeab314cefa2e4124f"},"cod":{"w":19,"h":10,"d":"111111111111111114c111111111111111115e111111111111111215e3cff913ceeb214dee9ec90010c800aa1d800cef00113f0013f3f0016ee01115e0111f5e0115ef01113f0113f2f0116ed81121d811ab0d711be3ceea13ceeb104dee8e"},"Docks":{"w":33,"h":10,"d":"4555311111111111111111c4111111111cdbdfc3111111111111111e3111111111c7001ae111111111111111e3011111211c70111e613ceeb213cffa1e314e4aeee5c70111aa0c800aa1c90010e33e54d0010c701119a2f0013f2f00111e5e502f7211c70111b94e0111f5e01111eef3014bf91c70113f43f0113f2f01111e56d21112c7c7036ea00d811ab0d81121e30ab2211a8cfffc70013ceeb103ceea1e312d9edec2"},"bass":{"w":26,"h":10,"d":"d5222222222222222222222222e4222222222222222222222222e4132222223222222322222322e8eed4227eef922aeee62aeee6ec107d224202f26d10105d1010e5023f222234e34f73224f7322e4122f329ecaf325bfa225bfa2e5123f25e200f31222c82222c8eb228d06e027f33322a82322a8e6eee403ceeab35edec24edec2"},"River":{"w":28,"h":10,"d":"5665322283222222222222222222cdcdf722c4222222222222222222c7005f2220222222222322222223c7123f22e5d7222c84cee922e6efc7128e02e48c124f1c801e52ed40ceded402e43f229b2f334b91e602c829b022e41b72e54fbccc81e412c712e622e416d4e03f000001e412c7127e22e412eb902d822332e412c7122c92e4129f3124cfee52e412"},"trout":{"w":28,"h":8,"d":"1b61111121111111111111111b619fee6d5ef23ceeb21f4114e19fee1d500ed300c800aa1f3114f01d501d501e6013f0013f0f3114f01d501d501e4015e0111f1f3114f01d501d501e4113f0113f0f3115f01d501c701e4011d811ab0d711bf01c7015fd6e40113ceeb105ede8f015fd"},"Lake":{"w":25,"h":10,"d":"4311111111111c41111111111c711111111111e41111111111c701111111111e31111111111c701116eef811e314e43cee81c701112202f21e33e40c801e5c701111124e31e5e502f333a9c701119ebaf31eef314fbccc8c70115e100f31e56d13f00000c71116e016f30e30ab1c81122cffff8cedab31e302d73cfee5"},"pike":{"w":23,"h":13,"d":"22222222832d5222222222222222222c42e4222222222222232222202e31222223222e8efd522e52e315e54cee92ec208d22e41e34e50c801e5e5023f22e41e5e603f334b9e4122f32e41eef315fbccc8e5123f21e41e56d24f00000eb229d02e41e31bb2d82233e8dee402e41e313d74cfee5e4110022201201220121100e4122222222222222222222e4122222222222222222222"},"salmon":{"w":41,"h":10,"d":"1111111111111c4111111111111111111111111111111111111111e4011111111111111111111111111121111111111e411112111211111111111111211aeee516eef811e41d6eed4cef6113ceeb21d7eee5d001003202f21e40eb10bf305f01c800aa1ec107df721111123e31e41e5018c011f13f0013f0e5013f4bf9118ebaf30e40e4018a011f14e0111f1e4113f112c75e100f31e41e4118b011f13f0113f0e4013f211a85e016f30e40e4018b011f11d811ab0e4113fedec21cedab31e40e4018a011f113ceeb10e4013f"}};
+// The Discovered Ratings window uses a new font, so instead of OCR the species and habitat
+// words are recognised by matching them against reference words taken from the new interface.
+FFDiscoveredReader.speciesWords = ["herring", "cod", "bass", "trout", "pike", "salmon"];
+FFDiscoveredReader.habitatWords = ["Docks", "Lake", "River", "Beach"];
+FFDiscoveredReader.tplCache = {};
+FFDiscoveredReader.getTpl = function (key) {
+	var c = FFDiscoveredReader.tplCache[key];
+	if (c) { return c; }
+	var t = FFWordTemplates[key];
+	var vals = new Array(t.d.length);
+	for (var a = 0; a < t.d.length; a++) { vals[a] = parseInt(t.d.charAt(a), 16) * 16 + 8; }
+	return FFDiscoveredReader.tplCache[key] = { w: t.w, h: t.h, v: vals };
+};
+/** finds which of the given words appears in the ImageData, returns the word or "" */
+FFDiscoveredReader.matchWord = function (imgdata, keys) {
+	var w = imgdata.width, h = imgdata.height, d = imgdata.data;
+	var lum = new Array(w * h);
+	for (var a = 0; a < w * h; a++) { lum[a] = (d[a * 4] + d[a * 4 + 1] + d[a * 4 + 2]) / 3; }
+	var bestkey = "", bestscore = 1e9;
+	for (var k in keys) {
+		var t = FFDiscoveredReader.getTpl(keys[k]);
+		var allowed = Math.max(1, Math.floor(t.w * t.h * 0.03));
+		for (var y = 0; y + t.h <= h; y++) {
+			for (var x = 0; x + t.w <= w; x++) {
+				var bad = 0;
+				outer: for (var ty = 0; ty < t.h; ty++) {
+					for (var tx = 0; tx < t.w; tx++) {
+						if (Math.abs(lum[(y + ty) * w + x + tx] - t.v[ty * t.w + tx]) > 48) {
+							bad++;
+							if (bad > allowed) { break outer; }
+						}
+					}
+				}
+				if (bad <= allowed && bad < bestscore) { bestscore = bad; bestkey = keys[k]; }
+			}
+		}
+	}
+	return bestkey;
+};
+
 FFDiscoveredReader.img = null;
 A1lib.imageDataFromUrl("ffdiscoveredanchor.data.png").then(q => FFDiscoveredReader.img = q);
 
 function FFDiscoveredReader() {
 	this.pos = null;
 	/**
+	 * Finds the "DISCOVERED RATINGS" title of the window.
 	 * @param {typeof A1lib.ImgRefBind} img 
 	 */
 	this.find = function (img) {
+		if (!FFDiscoveredReader.img) { return false; }
 		if (!img) { img = A1lib.captureHoldFullRs(); }
 		if (!img) { return false; }
 		var poslist = A1lib.findSubimage(img, FFDiscoveredReader.img);
-		this.pos = poslist[0];
-		return true;
+		this.pos = poslist.length ? poslist[0] : null;
+		return !!this.pos;
 	}
 	/**
+	 * Reads species and habitat of the six rows. Positions are relative to the title text.
 	 * @param {typeof A1lib.ImgRefBind} img 
 	 */
 	this.read = function (img) {
 		if (!this.pos) { return null; }
 		if (!img) { img = A1lib.captureHoldFullRs(); }
 		if (!img) { return null; }
-		var isopen = false !== A1lib.simpleCompare(img.toData(this.pos.x, this.pos.y, FFDiscoveredReader.img.width, FFDiscoveredReader.img.height), FFDiscoveredReader.img, 0, 0);
-		if (!isopen) {
-			qw("failed to read ff species interface");
-			return null;
-		}
-		var buffer = img.toData(this.pos.x - 9 - 64 - 86, this.pos.y + 47, 476, 143);
-
-		var findRead = function (x, y) {
-			var chr = OCR.findChar(buffer, FFDiscoveredReader.newfont, col, x - 10, y, 20, 1);
-			if (chr == null) {
-				return "";
-			}
-			var line = OCR.readLine(buffer, FFDiscoveredReader.newfont, col, chr.x, chr.y, true, true);
-			if (!line) {
-				return "";
-			}
-			return line.text;
-		}
-
-		var col = [255, 255, 255];
-		var texty = [35, 55, 75, 94, 114, 134];
+		var rowtops = [72, 92, 112, 131, 151, 171];
 		var r = [];
-		for (var a in texty) {
-			r[a] = {
-				name: findRead(62, texty[a]),
-				location: findRead(158, texty[a]),
-				weight: findRead(226, texty[a]),
-				bait: findRead(305, texty[a]),
-				hook: findRead(371, texty[a]),
-				dist: findRead(438, texty[a]),
-			};
+		try {
+			for (var a = 0; a < rowtops.length; a++) {
+				var y = this.pos.y + rowtops[a] - 6;
+				var species = img.toData(this.pos.x - 158, y, 123, 26);
+				var habitat = img.toData(this.pos.x - 31, y, 59, 26);
+				r[a] = {
+					name: FFDiscoveredReader.matchWord(species, FFDiscoveredReader.speciesWords),
+					location: FFDiscoveredReader.matchWord(habitat, FFDiscoveredReader.habitatWords),
+					weight: "", bait: "", hook: "", dist: "",
+				};
+			}
+		} catch (e) {
+			qw("failed to read ff species interface: " + e);
+			return null;
 		}
 		return r;
 	}
@@ -5701,7 +5730,6 @@ function FFMenuReader() {
 		var oy = Math.min.apply(null, baitbutton.map(function (p) { return p.y; }));
 		// ox,oy = top-left of the bait button grid. Everything is drawn relative to this.
 		this.pos = { x: ox - 54, y: oy - 28, w: 266, h: 370, ox: ox, oy: oy };
-		alt1.overLayRect(A1lib.mixColor(255, 255, 255), this.pos.x, this.pos.y, this.pos.w, this.pos.h, 3000, 1);
 		return true;
 	}
 	/**
@@ -6300,7 +6328,9 @@ function trackmode() {
 		}
 		if (fish != null) { pushcatch(fish); }
 	}
+	var suppressOverlay = false;
 	var drawOverlay = function () {
+		if (suppressOverlay) { return; }
 		if (!lastSuggest || targetlocation == -1) { return; }
 		drawTackleOverlay(lastSuggest.hook, lastSuggest.dist, lastSuggest.bait, targetlocation);
 	}
@@ -6818,7 +6848,10 @@ function trackmode() {
 
 	var clickReset = function () {
 		reset();
+		suppressOverlay = true;
 		suggestTackle();
+		suppressOverlay = false;
+		clearTackleOverlay();
 		drawall();
 	}
 
@@ -6902,10 +6935,16 @@ function trackmode() {
 }
 
 var tackleMenuReader = new FFMenuReader();
+function clearTackleOverlay() {
+	if (!window.alt1) { return; }
+	alt1.overLayClearGroup("tackleoverlay");
+}
 function drawTackleOverlay(hook, dist, bait, location) {
 	if (!window.alt1) { return; }
-	if (!tackleMenuReader.pos) { tackleMenuReader.find(); }
-	if (!tackleMenuReader.pos) { qw("Couldn't find tackle interface"); return; }//TODO add feedback
+	// look for the panel every time so the overlay follows it, and is removed when it is closed
+	tackleMenuReader.pos = null;
+	tackleMenuReader.find();
+	if (!tackleMenuReader.pos) { clearTackleOverlay(); qw("Couldn't find tackle interface"); return; }
 	var pos = tackleMenuReader.pos;
 
 	var ox = pos.ox, oy = pos.oy;
@@ -6932,10 +6971,11 @@ function drawTackleOverlay(hook, dist, bait, location) {
 	];
 
 	var color = A1lib.mixColor(255, 255, 255);
-	var time = 10000;
+	var time = 600000; // stays on screen until the next suggestion / reset
 
 	alt1.overLayClearGroup("tackleoverlay");
 	alt1.overLaySetGroup("tackleoverlay");
+	alt1.overLayRect(color, pos.x, pos.y, pos.w, pos.h, time, 2);
 	var textori = { x: ox - 54, y: oy + 75, w: 103, h: 22 };
 	alt1.overLayRect(A1lib.mixColor(245, 177, 66), textori.x, textori.y, textori.w, textori.h, time, 1);
 	alt1.overLayRect(A1lib.mixColor(1, 1, 1), textori.x + 1, textori.y + 1, textori.w - 2, textori.h - 2, time, Math.ceil(textori.h / 2));
