@@ -6332,7 +6332,7 @@ function trackmode() {
 	var drawOverlay = function () {
 		if (suppressOverlay) { return; }
 		if (!lastSuggest || targetlocation == -1) { return; }
-		drawTackleOverlay(lastSuggest.hook, lastSuggest.dist, lastSuggest.bait, targetlocation);
+		drawTackleOverlay(lastSuggest.hook, lastSuggest.dist, lastSuggest.bait, targetlocation, lastSuggest.move);
 	}
 	if (window.alt1) {
 		setInterval(tryRead, 400);
@@ -6663,6 +6663,8 @@ function trackmode() {
 				elput(els.suggested, eldiv(["All fish have been found, total moves: " + hist.length]));
 				targetfish = -1;
 				qw("Done. total moves: " + hist.length);
+				lastSuggest = null;
+				clearTackleOverlay();
 				return;
 			}
 			else {
@@ -6727,13 +6729,16 @@ function trackmode() {
 		qw("amounts", bestscores.map(function (a) { return +a.toFixed(3); }));
 		qw("suggested combo", combo);
 
-		el.appendChild(eldiv("suggestentry", [eldiv("suggesthead", ["Location: "]), eldiv("suggestvalue", [locations[targetlocation]])]));
+		// the player is at the location of the last catch; if the target is somewhere else it is time to move
+		var curlocation = (hist.length != 0 ? hist[hist.length - 1].location : -1);
+		var needsMove = (curlocation != -1 && curlocation != targetlocation);
+		el.appendChild(eldiv("suggestentry" + (needsMove ? " suggestmove" : ""), [eldiv("suggesthead", ["Location: "]), eldiv("suggestvalue", [(needsMove ? "MOVE TO " : "") + locations[targetlocation]])]));
 		el.appendChild(eldiv("suggestentry", [eldiv("suggesthead", ["Hook: "]), eldiv("suggestvalue", [hooks[combo[0]].n])]));
 		el.appendChild(eldiv("suggestentry", [eldiv("suggesthead", ["Dist: "]), eldiv("suggestvalue", [dists[combo[1]].n])]));
 		el.appendChild(eldiv("suggestentry", [eldiv("suggesthead", ["Bait: "]), eldiv("suggestvalue", [baits[combo[2]].n])]));
 
 		elput(els.suggested, el);
-		lastSuggest = { hook: combo[0], dist: combo[1], bait: combo[2], location: targetlocation };
+		lastSuggest = { hook: combo[0], dist: combo[1], bait: combo[2], location: targetlocation, move: needsMove };
 		drawOverlay();
 		return lastSuggest;
 	}
@@ -6939,7 +6944,7 @@ function clearTackleOverlay() {
 	if (!window.alt1) { return; }
 	alt1.overLayClearGroup("tackleoverlay");
 }
-function drawTackleOverlay(hook, dist, bait, location) {
+function drawTackleOverlay(hook, dist, bait, location, move) {
 	if (!window.alt1) { return; }
 	// look for the panel every time so the overlay follows it, and is removed when it is closed
 	tackleMenuReader.pos = null;
@@ -6976,10 +6981,14 @@ function drawTackleOverlay(hook, dist, bait, location) {
 	alt1.overLayClearGroup("tackleoverlay");
 	alt1.overLaySetGroup("tackleoverlay");
 	alt1.overLayRect(color, pos.x, pos.y, pos.w, pos.h, time, 2);
-	var textori = { x: ox - 54, y: oy + 75, w: 103, h: 22 };
-	alt1.overLayRect(A1lib.mixColor(245, 177, 66), textori.x, textori.y, textori.w, textori.h, time, 1);
+	// location label: centered under the hooks. Orange "Move to ..." when it is time to go to another area
+	var labeltext = move ? "Move to " + locations[location] : locations[location];
+	var labelcolor = move ? A1lib.mixColor(245, 177, 66) : color;
+	var textw = move ? 150 : 103;
+	var textori = { x: hookori[0] + 59 - Math.round(textw / 2), y: oy + 212, w: textw, h: 22 };
+	alt1.overLayRect(A1lib.mixColor(245, 177, 66), textori.x, textori.y, textori.w, textori.h, time, move ? 3 : 1);
 	alt1.overLayRect(A1lib.mixColor(1, 1, 1), textori.x + 1, textori.y + 1, textori.w - 2, textori.h - 2, time, Math.ceil(textori.h / 2));
-	alt1.overLayText(locations[location], color, 16, textori.x, textori.y - 2, time);
+	alt1.overLayText(labeltext, labelcolor, 16, textori.x + 6, textori.y - 2, time);
 	alt1.overLayRect(color, hookori[0] + hookpos[hook][0], hookori[1] + hookpos[hook][1], 38, 45, time, 3);
 	alt1.overLayRect(color, baitori[0] + baitpos[bait][0], baitori[1] + baitpos[bait][1], 32, 32, time, 3);
 	if (distcombos[dist][0]) { alt1.overLayRect(color, distori[0], distori[1] + distoffsets[0], 30, 30, time, 3); }
