@@ -5692,15 +5692,15 @@ function FFMenuReader() {
 		if (!img) { img = A1lib.captureHoldFullRs(); }
 		if (!img) { return false; }
 
-		var buttonposlist = A1lib.findSubimage(img, FFMenuReader.castimg);
-		if (buttonposlist.length == 0) { return false; }
+		// New tackle interface (rounded gold-bordered buttons).
+		// The bait buttons are used to locate the panel; the selected bait button does not match,
+		// so 7 of the 8 are expected. The Cast button is not required.
 		var baitbutton = A1lib.findSubimage(img, FFMenuReader.baitbutton);
-		if (baitbutton.length < 7) { return false; }
-		var leftx = buttonposlist[0].x - 7;
-		var boty = buttonposlist[0].y + 27;
-		var topy = Math.min.apply(null, baitbutton.map(function (p) { return p.y; })) - 28;
-		var centerx = Math.min.apply(null, baitbutton.map(function (p) { return p.x; })) + 84;
-		this.pos = { x: leftx, y: topy, w: (centerx - leftx) * 2 - 7, h: boty - topy };
+		if (baitbutton.length < 5) { return false; }
+		var ox = Math.min.apply(null, baitbutton.map(function (p) { return p.x; }));
+		var oy = Math.min.apply(null, baitbutton.map(function (p) { return p.y; }));
+		// ox,oy = top-left of the bait button grid. Everything is drawn relative to this.
+		this.pos = { x: ox - 54, y: oy - 28, w: 266, h: 370, ox: ox, oy: oy };
 		alt1.overLayRect(A1lib.mixColor(255, 255, 255), this.pos.x, this.pos.y, this.pos.w, this.pos.h, 3000, 1);
 		return true;
 	}
@@ -6908,20 +6908,24 @@ function drawTackleOverlay(hook, dist, bait, location) {
 	if (!tackleMenuReader.pos) { qw("Couldn't find tackle interface"); return; }//TODO add feedback
 	var pos = tackleMenuReader.pos;
 
-	var hookori = [Math.round(pos.x + pos.w / 2 - 100), pos.y + 126];
+	var ox = pos.ox, oy = pos.oy;
+
+	var hookori = [ox - 19, oy + 98];
 	var hookpos = [
 		[40, 51], [80, 51],
 		[0, 51], [80, 0],
 		[0, 0], [40, 0],
 	];
 
-	var baitori = [Math.round(pos.x + pos.w / 2 - 80), pos.y + 28];
+	// the top bait row is drawn 1px right of the bottom row in the new interface
+	var baitori = [ox, oy];
 	var baitpos = [
-		[0, 0], [40, 0], [120, 0], [80, 0],
+		[1, 0], [41, 0], [121, 0], [81, 0],
 		[80, 38], [120, 38], [0, 38], [40, 38],
 	];
 
-	var distori = [pos.x + pos.w - 54, pos.y + 124];
+	var distori = [ox + 165, oy + 96];
+	var distoffsets = [0, 36, 75];
 	var distcombos = [
 		[1, 0, 0], [0, 1, 0], [0, 0, 1],
 		[1, 0, 1], [0, 1, 1], [1, 1, 1]
@@ -6932,15 +6936,15 @@ function drawTackleOverlay(hook, dist, bait, location) {
 
 	alt1.overLayClearGroup("tackleoverlay");
 	alt1.overLaySetGroup("tackleoverlay");
-	var textori = { x: Math.round(pos.x + pos.w / 2) - 90, y: pos.y + 103, w: 103, h: 22 };
+	var textori = { x: ox - 54, y: oy + 75, w: 103, h: 22 };
 	alt1.overLayRect(A1lib.mixColor(245, 177, 66), textori.x, textori.y, textori.w, textori.h, time, 1);
 	alt1.overLayRect(A1lib.mixColor(1, 1, 1), textori.x + 1, textori.y + 1, textori.w - 2, textori.h - 2, time, Math.ceil(textori.h / 2));
 	alt1.overLayText(locations[location], color, 16, textori.x, textori.y - 2, time);
 	alt1.overLayRect(color, hookori[0] + hookpos[hook][0], hookori[1] + hookpos[hook][1], 38, 45, time, 3);
 	alt1.overLayRect(color, baitori[0] + baitpos[bait][0], baitori[1] + baitpos[bait][1], 32, 32, time, 3);
-	if (distcombos[dist][0]) { alt1.overLayRect(color, distori[0], distori[1], 30, 30, time, 3); }
-	if (distcombos[dist][1]) { alt1.overLayRect(color, distori[0], distori[1] + 36, 30, 30, time, 3); }
-	if (distcombos[dist][2]) { alt1.overLayRect(color, distori[0], distori[1] + 72, 30, 30, time, 3); }
+	if (distcombos[dist][0]) { alt1.overLayRect(color, distori[0], distori[1] + distoffsets[0], 30, 30, time, 3); }
+	if (distcombos[dist][1]) { alt1.overLayRect(color, distori[0], distori[1] + distoffsets[1], 30, 30, time, 3); }
+	if (distcombos[dist][2]) { alt1.overLayRect(color, distori[0], distori[1] + distoffsets[2], 30, 30, time, 3); }
 	alt1.overLaySetGroup("");
 }
 function testOverlay() {

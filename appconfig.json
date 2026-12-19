@@ -1,7 +1,7 @@
 {
 	"configVersion": 1,
 	"appName": "Fish Flingers (fixed)",
-	"appUrl": "./index.html",
+	"appUrl": "./index.html?v=3",
 	"iconUrl": "./icon.png",
 	"defaultWidth": 430,
 	"defaultHeight": 320,
