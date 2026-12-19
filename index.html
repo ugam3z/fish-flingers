@@ -60,7 +60,25 @@
 <body>
 <script src="app.js"></script>
 <script>
-	window.addEventListener("load", function () { start(); });
+	window.addEventListener("load", function () {
+		var tries = 0;
+		var t = setInterval(function () {
+			tries++;
+			var ready = FFMenuReader.castimg && FFMenuReader.baitbutton &&
+			            FFLastReader.img && FFDiscoveredReader.img;
+			if (ready) { clearInterval(t); start(); }
+			else if (tries > 100) {
+				clearInterval(t);
+				console.error("Images failed to load", {
+					castimg: !!FFMenuReader.castimg,
+					baitbutton: !!FFMenuReader.baitbutton,
+					lastimg: !!FFLastReader.img,
+					discovered: !!FFDiscoveredReader.img
+				});
+				start();
+			}
+		}, 100);
+	});
 </script>
 </body>
 </html>

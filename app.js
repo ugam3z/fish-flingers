@@ -5688,6 +5688,7 @@ function FFMenuReader() {
 	 * @param {typeof A1lib.ImgRefBind} img 
 	 */
 	this.find = function (img) {
+		if (!FFMenuReader.castimg || !FFMenuReader.baitbutton) { return false; }
 		if (!img) { img = A1lib.captureHoldFullRs(); }
 		if (!img) { return false; }
 
