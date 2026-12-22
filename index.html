@@ -21,7 +21,7 @@
 	body {
 		background: var(--bg);
 		color: var(--text);
-		font: 11px/1.25 "Segoe UI", Tahoma, Arial, sans-serif;
+		font: 12px/1.25 "Segoe UI", Tahoma, Arial, sans-serif;
 		overflow: hidden;
 	}
 	.wrapper { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; border: 1px solid var(--trim); }
@@ -54,18 +54,18 @@
 	.nistable th { text-align: center; padding: 1px 3px; color: var(--gold); background: var(--bg3); border: 1px solid var(--trim2); font-weight: bold; white-space: nowrap; }
 	.nistable td { text-align: center; padding: 0 3px; border: 1px solid var(--trim2); white-space: nowrap; height: 15px; line-height: 14px; }
 	.nistable tr:nth-child(even) td { background: var(--bg2); }
-	.nistable select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--trim); font-size: 11px; }
+	.nistable select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--trim); font-size: 12px; }
 	.notpossible { opacity: 0.25; }
 	.unsuretackle { opacity: 0.7; font-style: italic; }
 	.targetfish { outline: 2px solid var(--gold); }
-	.fishopttable td { font-size: 10px; padding: 0 2px; height: auto; }
+	.fishopttable td { font-size: 11px; padding: 0 2px; height: auto; }
 
 	/* species colours: white = searching, red = tackle found but not caught at 100%, green = caught at 100% */
 	.fishfound { color: var(--red); font-weight: bold; }
 	.fishdone { color: var(--green); font-weight: bold; }
 	.nistable td.fishclick { cursor: pointer; text-decoration: underline; }
 	.nistable td.fishclick:hover { background: var(--bg3); }
-	.legend { font-size: 10px; color: var(--muted); padding: 1px 2px 2px 2px; text-align: center; }
+	.legend { font-size: 11px; color: var(--muted); padding: 1px 2px 2px 2px; text-align: center; }
 
 	/* message panel (used instead of a popup so it always fits inside the window) */
 	.msgpanel { position: fixed; left: 6px; right: 6px; top: 6px; max-height: calc(100% - 12px); overflow-y: auto; box-sizing: border-box;
@@ -93,8 +93,17 @@
 </style>
 </head>
 <body>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=12"></script>
 <script>
+	//scale the whole panel up with the window, so the text gets bigger when the box does
+	function ffScale() {
+		var z = Math.max(1, Math.min(2, window.innerWidth / 350, window.innerHeight / 235));
+		document.body.style.zoom = z;
+		document.body.style.width = (window.innerWidth / z) + "px";
+		document.body.style.height = (window.innerHeight / z) + "px";
+	}
+	window.addEventListener("resize", ffScale);
+	ffScale();
 	window.addEventListener("load", function () {
 		var tries = 0;
 		var t = setInterval(function () {

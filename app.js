@@ -6576,11 +6576,6 @@ function trackmode() {
 				eldiv(":th", ["Weights"]),
 				eldiv(":th", ["Bait"]),
 			])]),
-			eldiv("legend", [
-				eldiv(":span", ["white: searching"]), " \u00b7 ",
-				eldiv("fishfound:span", ["red: found, now catch it"]), " \u00b7 ",
-				eldiv("fishdone:span", ["green: done at 100%"])
-			]),
 			eldiv({ style: "display:flex;" }, [
 				//eldiv("menubutton nisbutton2", { onclick: toggleSuggest.b() }, [suggestEnabled ? "Disable guide" : "Enable guide"]),
 				eldiv("menubutton nisbutton2", { onclick: clickReadLocations.b(), title: "Open the Ratings window in game first, then press this" }, ["Read locations"]),
@@ -7257,11 +7252,12 @@ function paintTackleOverlay(pos, wanted, clear) {
 	// location label: centered under the hooks. Orange "Move to ..." when it is time to go to another area
 	var locname = locations[location] || "";
 	var labeltext = move ? "Move to " + locname : locname;
-	var labelcolor = move ? A1lib.mixColor(245, 177, 66) : color;
+	var labelcolor = move ? A1lib.mixColor(245, 177, 66) : A1lib.mixColor(230, 218, 195);
 	var textw = move ? 150 : 103;
 	var textori = { x: hookori[0] + 59 - Math.round(textw / 2), y: oy + 212, w: textw, h: 22 };
-	alt1.overLayRect(A1lib.mixColor(245, 177, 66), textori.x, textori.y, textori.w, textori.h, time, move ? 3 : 1);
-	alt1.overLayRect(A1lib.mixColor(1, 1, 1), textori.x + 1, textori.y + 1, textori.w - 2, textori.h - 2, time, Math.ceil(textori.h / 2));
+	var border = move ? A1lib.mixColor(245, 177, 66) : A1lib.mixColor(102, 90, 58);//panel brown
+	alt1.overLayRect(border, textori.x, textori.y, textori.w, textori.h, time, move ? 3 : 2);
+	alt1.overLayRect(A1lib.mixColor(46, 37, 26), textori.x + 2, textori.y + 2, textori.w - 4, textori.h - 4, time, Math.ceil(textori.h / 2));
 	alt1.overLayText(labeltext, labelcolor, 16, textori.x + 6, textori.y - 2, time);
 	alt1.overLayRect(color, hookori[0] + hookpos[hook][0], hookori[1] + hookpos[hook][1], 38, 45, time, 3);
 	alt1.overLayRect(color, baitori[0] + baitpos[bait][0], baitori[1] + baitpos[bait][1], 32, 32, time, 3);
