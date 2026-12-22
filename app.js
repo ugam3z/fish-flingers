@@ -7086,6 +7086,8 @@ function trackmode() {
 	}
 
 	var clickReset = function () {
+		ffCountSet("bigcaught", 0);
+		ffCountSet("assists", 0);
 		reset();
 		suppressOverlay = true;
 		suggestTackle();

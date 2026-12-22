@@ -27,9 +27,9 @@
 	.wrapper { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; border: 1px solid var(--trim); }
 
 	/* "Set tackle: Location / Hook / Weights / Bait" bar */
-	.suggestbar { padding: 3px 6px; background: var(--bg3); border-bottom: 1px solid var(--trim2); min-height: 15px; line-height: 15px; }
-	.suggestlead { display: inline-block; margin-right: 6px; color: var(--gold); font-weight: bold; }
-	.suggestentry { display: inline-block; margin-right: 7px; white-space: nowrap; }
+	.suggestbar { zoom: calc(1 / var(--z, 1)); font-size: 11px; font-size: min(11px, 2.7vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 4px; background: var(--bg3); border-bottom: 1px solid var(--trim2); min-height: 13px; line-height: 13px; }
+	.suggestlead { display: inline-block; margin-right: 4px; color: var(--gold); font-weight: bold; }
+	.suggestentry { display: inline-block; margin-right: 4px; white-space: nowrap; }
 	.suggesthead { display: inline; color: var(--muted); }
 	.suggestvalue { display: inline; color: #fff3d6; font-weight: bold; }
 	.suggestmove .suggestvalue, .suggestmove .suggesthead { color: #ff9a3c; }
@@ -93,12 +93,13 @@
 </style>
 </head>
 <body>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 <script>
 	//scale the whole panel up with the window, so the text gets bigger when the box does
 	function ffScale() {
 		var z = Math.max(1, Math.min(2, window.innerWidth / 350, window.innerHeight / 235));
 		document.body.style.zoom = z;
+		document.body.style.setProperty("--z", z);
 		document.body.style.width = (window.innerWidth / z) + "px";
 		document.body.style.height = (window.innerHeight / z) + "px";
 	}
